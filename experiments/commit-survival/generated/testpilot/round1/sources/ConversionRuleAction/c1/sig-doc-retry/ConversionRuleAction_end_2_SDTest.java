@@ -1,0 +1,45 @@
+package ch.qos.logback.core.joran.action;
+
+import ch.qos.logback.core.Context;
+import ch.qos.logback.core.joran.spi.SaxEventInterpretationContext;
+import org.junit.Test;
+import org.mockito.ArgumentCaptor;
+
+import static org.junit.Assert.*;
+import static org.hamcrest.Matchers.*;
+import static org.mockito.Mockito.*;
+
+public class ConversionRuleAction_end_2_SDTest {
+
+    @Test
+    public void testEnd() throws Exception {
+        // ----- arrange -------------------------------------------------------
+        // Mock the Context that will receive the registration
+        Context mockContext = mock(Context.class);
+
+        // Mock the SaxEventInterpretationContext to return the mocked Context
+        SaxEventInterpretationContext mockEc = mock(SaxEventInterpretationContext.class);
+        when(mockEc.getContext()).thenReturn(mockContext);
+
+        // Create the action instance
+        ConversionRuleAction action = new ConversionRuleAction();
+
+        // Use the public setters instead of reflection – this works regardless of the
+        // actual field names or their visibility.
+        action.setConversionWord("myWord");
+        // The value must be the fully‑qualified class name of the converter.
+        action.setConverterClass("java.lang.String");
+
+        // ----- act -----------------------------------------------------------
+        action.end(mockEc, "conversionRule");
+
+        // ----- assert --------------------------------------------------------
+        // Capture the arguments passed to Context.putObject
+        ArgumentCaptor<String> keyCaptor = ArgumentCaptor.forClass(String.class);
+        ArgumentCaptor<Object> valueCaptor = ArgumentCaptor.forClass(Object.class);
+        verify(mockContext, times(1)).putObject(keyCaptor.capture(), valueCaptor.capture());
+
+        assertThat(keyCaptor.getValue(), is("myWord"));
+        assertThat(valueCaptor.getValue(), is((Object) String.class));
+    }
+}

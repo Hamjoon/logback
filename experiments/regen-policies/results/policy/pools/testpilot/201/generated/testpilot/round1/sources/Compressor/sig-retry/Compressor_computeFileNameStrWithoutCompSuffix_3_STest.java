@@ -1,0 +1,36 @@
+package ch.qos.logback.core.rolling.helper;
+
+import org.junit.Test;
+import static org.junit.Assert.*;
+
+import ch.qos.logback.core.rolling.helper.CompressionMode; // import the enum directly
+
+public class Compressor_computeFileNameStrWithoutCompSuffix_3_STest {
+
+    @Test
+    public void testComputeFileNameStrWithoutCompSuffix() {
+        // GZIP mode should strip the ".gz" suffix
+        String gzipPattern = "mylog-%d{yyyy-MM-dd}.log.gz";
+        String gzipResult = Compressor.computeFileNameStrWithoutCompSuffix(
+                gzipPattern, CompressionMode.GZIP);
+        assertEquals("mylog-%d{yyyy-MM-dd}.log", gzipResult);
+
+        // ZIP mode should strip the ".zip" suffix
+        String zipPattern = "mylog-%d{yyyy-MM-dd}.log.zip";
+        String zipResult = Compressor.computeFileNameStrWithoutCompSuffix(
+                zipPattern, CompressionMode.ZIP);
+        assertEquals("mylog-%d{yyyy-MM-dd}.log", zipResult);
+
+        // NONE mode should leave the pattern unchanged even if it contains a compression suffix
+        String nonePatternWithGz = "mylog-%d{yyyy-MM-dd}.log.gz";
+        String noneResultWithGz = Compressor.computeFileNameStrWithoutCompSuffix(
+                nonePatternWithGz, CompressionMode.NONE);
+        assertEquals(nonePatternWithGz, noneResultWithGz);
+
+        // NONE mode with a pattern that has no suffix should also remain unchanged
+        String plainPattern = "mylog-%d{yyyy-MM-dd}.log";
+        String noneResultPlain = Compressor.computeFileNameStrWithoutCompSuffix(
+                plainPattern, CompressionMode.NONE);
+        assertEquals(plainPattern, noneResultPlain);
+    }
+}

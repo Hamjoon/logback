@@ -1,0 +1,70 @@
+package ch.qos.logback.core.model.processor;
+
+import ch.qos.logback.core.Appender;
+import ch.qos.logback.core.Context;
+import ch.qos.logback.core.model.Model;
+import ch.qos.logback.core.spi.AppenderAttachable;
+import ch.qos.logback.core.spi.PropertyContainer;
+import ch.qos.logback.core.util.OptionHelper;
+import ch.qos.logback.core.joran.util.beans.BeanDescriptionCache;
+import org.junit.Test;
+import static org.junit.Assert.*;
+import org.hamcrest.Matchers;
+import static org.hamcrest.MatcherAssert.assertThat;
+import org.mockito.Mockito;
+
+import java.lang.reflect.Field;
+import java.util.HashMap;
+import java.util.Map;
+
+/**
+ * Test for {@link ModelInterpretationContext#getImportMapCopy()}.
+ */
+public class ModelInterpretationContext_getImportMapCopy_31_STest {
+
+    @Test
+    public void testGetImportMapCopy() throws Exception {
+        // -----------------------------------------------------------------
+        // Arrange – create a ModelInterpretationContext with a mocked Context
+        // -----------------------------------------------------------------
+        Context mockContext = Mockito.mock(Context.class);
+        // The public constructor that is available takes only a Context.
+        ModelInterpretationContext mic = new ModelInterpretationContext(mockContext);
+
+        // -----------------------------------------------------------------
+        // Arrange – inject a known import map via reflection
+        // -----------------------------------------------------------------
+        Map<String, String> internalMap = new HashMap<>();
+        internalMap.put("myKey", "myValue");
+
+        Field importMapField = ModelInterpretationContext.class.getDeclaredField("importMap");
+        importMapField.setAccessible(true);
+        importMapField.set(mic, internalMap);
+
+        // -----------------------------------------------------------------
+        // Act – obtain a copy of the import map
+        // -----------------------------------------------------------------
+        Map<String, String> copy = mic.getImportMapCopy();
+
+        // -----------------------------------------------------------------
+        // Assert – the copy contains the expected entry and is a separate instance
+        // -----------------------------------------------------------------
+        assertThat(copy, Matchers.aMapWithSize(1));
+        assertEquals("myValue", copy.get("myKey"));
+        assertNotSame("The returned map must be a new copy, not the internal map",
+                internalMap, copy);
+
+        // -----------------------------------------------------------------
+        // Act – mutate the returned copy
+        // -----------------------------------------------------------------
+        copy.put("newKey", "newValue");
+
+        // -----------------------------------------------------------------
+        // Assert – the internal map is unchanged (a second copy reflects the original state)
+        // -----------------------------------------------------------------
+        Map<String, String> secondCopy = mic.getImportMapCopy();
+        assertNull("Modifying the returned map must not affect the internal map",
+                secondCopy.get("newKey"));
+        assertEquals("myValue", secondCopy.get("myKey"));
+    }
+}

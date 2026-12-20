@@ -1,0 +1,39 @@
+package ch.qos.logback.core.testUtil;
+
+import ch.qos.logback.core.Layout;
+import org.junit.Test;
+import static org.junit.Assert.*;
+import static org.hamcrest.MatcherAssert.assertThat;
+import static org.hamcrest.Matchers.*;
+import org.mockito.Mockito;
+
+/**
+ * Tests for {@link StringListAppender#setLayout(Layout)}.
+ */
+public class StringListAppender_setLayout_5_STest {
+
+    @Test
+    public void testSetLayout() {
+        // Arrange: create the appender and a mock layout
+        StringListAppender<String> appender = new StringListAppender<>();
+        @SuppressWarnings("unchecked")
+        Layout<String> mockLayout = (Layout<String>) Mockito.mock(Layout.class);
+        String input = "raw-event";
+        String formatted = "formatted-event";
+
+        // Stub the layout to return a known string
+        Mockito.when(mockLayout.doLayout(input)).thenReturn(formatted);
+
+        // Act: set the layout, start the appender and append an event
+        appender.setLayout(mockLayout);
+        appender.start();               // required before doAppend
+        appender.doAppend(input);       // append the raw event
+
+        // Assert: the layout's doLayout method was invoked
+        Mockito.verify(mockLayout, Mockito.times(1)).doLayout(input);
+
+        // Assert: the appender stored the formatted string
+        assertThat(appender.getStringList(), hasSize(1));
+        assertThat(appender.getStringList().get(0), is(formatted));
+    }
+}

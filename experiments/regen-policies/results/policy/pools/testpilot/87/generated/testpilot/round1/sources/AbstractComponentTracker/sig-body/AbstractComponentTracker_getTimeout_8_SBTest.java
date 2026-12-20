@@ -1,0 +1,36 @@
+package ch.qos.logback.core.spi;
+
+import ch.qos.logback.core.CoreConstants;
+import org.junit.Test;
+import static org.junit.Assert.*;
+
+public class AbstractComponentTracker_getTimeout_8_SBTest {
+
+    @Test
+    public void testGetTimeout() {
+        // Create a minimal concrete subclass of the abstract class.
+        AbstractComponentTracker tracker = new AbstractComponentTracker() {
+            @Override
+            public void addComponent(Object component) {
+                // no‑op for test
+            }
+
+            @Override
+            public void removeComponent(Object component) {
+                // no‑op for test
+            }
+        };
+
+        // Verify the default timeout supplied by CoreConstants.
+        assertEquals("Default timeout should match CoreConstants value",
+                CoreConstants.DEFAULT_COMPONENT_TRACKER_TIMEOUT,
+                tracker.getTimeout());
+
+        // Change the timeout using the public setter and verify the getter reflects the change.
+        long customTimeout = 12_345L;
+        tracker.setTimeout(customTimeout);
+        assertEquals("Timeout after setter should be the custom value",
+                customTimeout,
+                tracker.getTimeout());
+    }
+}

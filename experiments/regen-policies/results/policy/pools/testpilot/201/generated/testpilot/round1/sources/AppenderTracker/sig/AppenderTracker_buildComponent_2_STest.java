@@ -1,0 +1,41 @@
+package ch.qos.logback.core.sift;
+
+import ch.qos.logback.core.Appender;
+import ch.qos.logback.core.Context;
+import ch.qos.logback.core.ContextBase;
+import ch.qos.logback.core.helpers.NOPAppender;
+import ch.qos.logback.core.spi.ContextAwareImpl;
+import org.junit.Test;
+
+import static org.junit.Assert.*;
+
+public class AppenderTracker_buildComponent_2_STest {
+
+    @Test
+    public void testBuildComponent() {
+        // Arrange: create a context and a ContextAwareImpl (required by AppenderTracker)
+        Context context = new ContextBase();
+        ContextAwareImpl ca = new ContextAwareImpl(context, "AppenderTrackerTest");
+
+        // Create a concrete subclass that exposes the protected buildComponent method
+        AppenderTracker<Object> tracker = new AppenderTracker<Object>(ca) {
+            @Override
+            public Appender<Object> buildComponent(String key) {
+                // delegate to the original protected implementation
+                return super.buildComponent(key);
+            }
+        };
+
+        String key = "myTestAppender";
+
+        // Act: invoke the method under test
+        Appender<Object> appender = tracker.buildComponent(key);
+
+        // Assert: the returned appender should be a started NOPAppender with the correct name and context
+        assertNotNull("Appender should not be null", appender);
+        assertTrue("Appender should be an instance of NOPAppender", appender instanceof NOPAppender);
+        assertEquals("Appender name should match the key", key, appender.getName());
+        assertSame("Appender context should be the same as the tracker context", context, appender.getContext());
+        assertTrue("NOPAppender should be started", ((NOPAppender<?>) appender).isStarted());
+    }
+}

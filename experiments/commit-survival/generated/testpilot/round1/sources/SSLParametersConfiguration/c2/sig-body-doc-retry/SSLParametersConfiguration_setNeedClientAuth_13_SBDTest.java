@@ -1,0 +1,27 @@
+package ch.qos.logback.core.net.ssl;
+
+import org.junit.Test;
+import static org.junit.Assert.*;
+
+public class SSLParametersConfiguration_setNeedClientAuth_13_SBDTest {
+
+    @Test
+    public void testSetNeedClientAuth() {
+        SSLParametersConfiguration config = new SSLParametersConfiguration();
+
+        // set to true and verify
+        config.setNeedClientAuth(Boolean.TRUE);
+        assertEquals("needClientAuth should be TRUE after setting TRUE",
+                Boolean.TRUE, config.isNeedClientAuth());
+
+        // set to false and verify
+        config.setNeedClientAuth(Boolean.FALSE);
+        assertEquals("needClientAuth should be FALSE after setting FALSE",
+                Boolean.FALSE, config.isNeedClientAuth());
+
+        // set to null and verify
+        config.setNeedClientAuth(null);
+        assertNull("needClientAuth should be null after setting null",
+                config.isNeedClientAuth());
+    }
+}

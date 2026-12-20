@@ -1,0 +1,55 @@
+package ch.qos.logback.core.net.ssl;
+
+import org.junit.jupiter.api.*;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
+import static org.junit.jupiter.api.Assertions.*;
+
+@ExtendWith(MockitoExtension.class)
+class SSLContextFactoryBean_setTrustManagerFactory_Test {
+
+    private SSLContextFactoryBean factoryBean;
+
+    @Mock
+    private TrustManagerFactoryFactoryBean mockTrustManagerFactory;
+
+    @BeforeEach
+    void setupBeforeEach() {
+        // Create a fresh factory bean for each test to avoid state leakage.
+        factoryBean = new SSLContextFactoryBean();
+    }
+
+    @Test
+    void setTrustManagerFactory_assignsProvidedInstance() {
+        // GIVEN – a mock TrustManagerFactoryFactoryBean (injected by Mockito)
+        // WHEN
+        factoryBean.setTrustManagerFactory(mockTrustManagerFactory);
+        // THEN
+        assertSame(mockTrustManagerFactory, factoryBean.getTrustManagerFactory(), "The TrustManagerFactoryFactoryBean set via the setter should be returned by the getter");
+    }
+
+    @Test
+    void setTrustManagerFactory_allowsNullValue() {
+        // GIVEN – the factory bean already has a non‑null trust manager factory
+        factoryBean.setTrustManagerFactory(mockTrustManagerFactory);
+        assertNotNull(factoryBean.getTrustManagerFactory(), "Pre‑condition: the trust manager factory must be non‑null before testing null assignment");
+        // WHEN
+        factoryBean.setTrustManagerFactory(null);
+        // THEN
+        assertNull(factoryBean.getTrustManagerFactory(), "Setting a null TrustManagerFactoryFactoryBean should clear the stored reference");
+    }
+
+    @Test
+    void setTrustManagerFactory_multipleAssignments_keepLastValue() {
+        // GIVEN – two distinct TrustManagerFactoryFactoryBean instances
+        TrustManagerFactoryFactoryBean firstFactory = new TrustManagerFactoryFactoryBean();
+        TrustManagerFactoryFactoryBean secondFactory = new TrustManagerFactoryFactoryBean();
+        // WHEN – set the first instance, then replace it with the second
+        factoryBean.setTrustManagerFactory(firstFactory);
+        assertSame(firstFactory, factoryBean.getTrustManagerFactory(), "After first assignment the getter should return the first instance");
+        factoryBean.setTrustManagerFactory(secondFactory);
+        // THEN – the getter must now return the second (latest) instance
+        assertSame(secondFactory, factoryBean.getTrustManagerFactory(), "After a second assignment the getter should return the latest TrustManagerFactoryFactoryBean");
+    }
+}

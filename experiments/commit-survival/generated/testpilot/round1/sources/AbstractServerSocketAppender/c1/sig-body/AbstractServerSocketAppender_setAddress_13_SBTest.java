@@ -1,0 +1,37 @@
+package ch.qos.logback.core.net.server;
+
+import ch.qos.logback.core.AppenderBase;
+import ch.qos.logback.core.net.AbstractSocketAppender;
+import ch.qos.logback.core.spi.PreSerializationTransformer;
+import org.junit.Test;
+import static org.junit.Assert.*;
+import org.mockito.Mockito;
+
+import java.lang.reflect.Field;
+
+/**
+ * Tests for {@link AbstractServerSocketAppender#setAddress(String)}.
+ */
+public class AbstractServerSocketAppender_setAddress_13_SBTest {
+
+    @Test
+    public void testSetAddress() throws Exception {
+        // Create a mock that calls real methods (so the concrete setAddress implementation is used)
+        @SuppressWarnings("unchecked")
+        AbstractServerSocketAppender<Object> appender =
+                (AbstractServerSocketAppender<Object>) Mockito.mock(AbstractServerSocketAppender.class, Mockito.CALLS_REAL_METHODS);
+
+        // Verify initial state (address should be null)
+        Field addressField = AbstractServerSocketAppender.class.getDeclaredField("address");
+        addressField.setAccessible(true);
+        assertNull("Address should be null before setting", addressField.get(appender));
+
+        // Set a new address
+        String expected = "192.168.1.100";
+        appender.setAddress(expected);
+
+        // Retrieve the value via reflection and assert it was stored correctly
+        String actual = (String) addressField.get(appender);
+        assertEquals("Address field should contain the value passed to setAddress", expected, actual);
+    }
+}

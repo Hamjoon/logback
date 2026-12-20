@@ -1,0 +1,27 @@
+package ch.qos.logback.core.net.ssl;
+
+import ch.qos.logback.core.net.ssl.SSLConfigurableSocket;
+import org.junit.Test;
+import static org.junit.Assert.*;
+import org.hamcrest.Matchers;
+import static org.hamcrest.MatcherAssert.assertThat;
+import org.mockito.Mockito;
+import javax.net.ssl.SSLSocket;
+
+public class SSLConfigurableSocket_setNeedClientAuth_7_SBTest {
+
+    @Test
+    public void testSetNeedClientAuth() throws Exception {
+        // Arrange: create a mock delegate SSLSocket
+        SSLSocket mockDelegate = Mockito.mock(SSLSocket.class);
+        SSLConfigurableSocket socket = new SSLConfigurableSocket(mockDelegate);
+
+        // Act & Assert for true
+        socket.setNeedClientAuth(true);
+        Mockito.verify(mockDelegate, Mockito.times(1)).setNeedClientAuth(true);
+
+        // Act & Assert for false
+        socket.setNeedClientAuth(false);
+        Mockito.verify(mockDelegate, Mockito.times(1)).setNeedClientAuth(false);
+    }
+}

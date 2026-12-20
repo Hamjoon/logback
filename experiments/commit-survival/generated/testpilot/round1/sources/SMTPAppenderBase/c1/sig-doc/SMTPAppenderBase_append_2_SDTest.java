@@ -1,0 +1,150 @@
+package ch.qos.logback.core.net;
+
+import ch.qos.logback.core.AppenderBase;
+import ch.qos.logback.core.LayoutBase;
+import ch.qos.logback.core.helpers.CyclicBuffer;
+import ch.qos.logback.core.boolex.EventEvaluator;
+import ch.qos.logback.classic.spi.LoggingEvent;
+import ch.qos.logback.classic.Level;
+import org.junit.Test;
+import org.mockito.Mockito;
+
+import static org.junit.Assert.*;
+import static org.mockito.Mockito.*;
+
+/**
+ * Unit test for {@link SMTPAppenderBase#append(Object)}.
+ * The test creates a concrete subclass of {@link SMTPAppenderBase},
+ * configures it with a dummy layout and an {@link EventEvaluator}
+ * that always returns {@code true}, starts the appender and then
+ * invokes {@code append}.  The test verifies that the protected
+ * {@code sendBuffer} method is called exactly once and that the
+ * event is stored in the internal {@link CyclicBuffer}.
+ */
+public class SMTPAppenderBase_append_2_SDTest {
+
+    /**
+     * Minimal concrete implementation of {@link SMTPAppenderBase}
+     * that provides no‑op implementations for all abstract members.
+     */
+    private static class TestSMTPAppender extends SMTPAppenderBase<LoggingEvent> {
+
+        private LayoutBase<LoggingEvent> layout;
+
+        TestSMTPAppender(LayoutBase<LoggingEvent> layout) {
+            this.layout = layout;
+        }
+
+        @Override
+        public String getSubject() {
+            return "test-subject";
+        }
+
+        @Override
+        public String getFrom() {
+            return "from@example.com";
+        }
+
+        @Override
+        public String getTo() {
+            return "to@example.com";
+        }
+
+        @Override
+        public String getSMTPHost() {
+            return "localhost";
+        }
+
+        @Override
+        public int getSMTPPort() {
+            return 25;
+        }
+
+        @Override
+        public String getUsername() {
+            return null;
+        }
+
+        @Override
+        public String getPassword() {
+            return null;
+        }
+
+        @Override
+        public LayoutBase<LoggingEvent> getLayout() {
+            return layout;
+        }
+
+        @Override
+        protected void buildMessage(CyclicBuffer<LoggingEvent> cb) {
+            // No‑op for the test – we only care about the call to sendBuffer.
+        }
+
+        @Override
+        protected void sendBuffer(CyclicBuffer<LoggingEvent> cb) {
+            // No‑op – the spy will verify that this method is invoked.
+        }
+    }
+
+    @Test
+    public void testAppend() {
+        // ----- arrange ---------------------------------------------------------
+        // Simple layout that returns the raw message.
+        LayoutBase<LoggingEvent> layout = new LayoutBase<LoggingEvent>() {
+            @Override
+            public String doLayout(LoggingEvent event) {
+                return event.getMessage();
+            }
+        };
+        layout.start();
+
+        // Create a spy of the concrete appender so we can verify protected calls.
+        TestSMTPAppender realAppender = new TestSMTPAppender(layout);
+        TestSMTPAppender appender = Mockito.spy(realAppender);
+
+        // Mock evaluator that always returns true.
+        @SuppressWarnings("unchecked")
+        EventEvaluator<LoggingEvent> evaluator = mock(EventEvaluator.class);
+        when(evaluator.evaluate(any(LoggingEvent.class))).thenReturn(true);
+        evaluator.start();
+
+        // Configure the appender.
+        appender.setEvaluator(evaluator);
+        appender.setBufferSize(5); // small buffer, enough for the test
+        appender.start(); // performs internal checks (layout, evaluator, etc.)
+
+        // Create a logging event that should trigger sending.
+        LoggingEvent event = new LoggingEvent();
+        event.setLevel(Level.INFO);
+        event.setMessage("test message");
+        event.setThreadName(Thread.currentThread().getName());
+        event.setLoggerName("test.logger");
+        event.setTimeStamp(System.currentTimeMillis());
+
+        // ----- act ------------------------------------------------------------
+        appender.append(event);
+
+        // ----- assert ----------------------------------------------------------
+        // Verify that sendBuffer was invoked exactly once with a non‑null buffer.
+        verify(appender, times(1)).sendBuffer(any(CyclicBuffer.class));
+
+        // The internal cyclic buffer should contain the event we just appended.
+        CyclicBuffer<LoggingEvent> cb = (CyclicBuffer<LoggingEvent>) getField(appender, "cb");
+        assertNotNull("CyclicBuffer should have been created", cb);
+        assertEquals("CyclicBuffer should contain exactly one event", 1, cb.length());
+        assertSame("The stored event should be the one we appended", event, cb.get(0));
+    }
+
+    /**
+     * Helper that uses reflection to read a private field.
+     */
+    private static Object getField(Object target, String fieldName) {
+        try {
+            java.lang.reflect.Field f = target.getClass().getDeclaredField(fieldName);
+            f.setAccessible(true);
+            return f.get(target);
+        } catch (Exception e) {
+            throw new RuntimeException(e);
+        }
+    }
+}

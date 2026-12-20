@@ -1,0 +1,22 @@
+package ch.qos.logback.core.sift;
+
+import ch.qos.logback.core.sift.NOPSiftModelHandler;
+import ch.qos.logback.core.model.SiftModel;
+import org.junit.Test;
+import static org.junit.Assert.*;
+
+public class NOPSiftModelHandler_getSupportedModelClass_2_SBTest {
+
+    @Test
+    public void testGetSupportedModelClass() {
+        // Arrange: create an instance of the handler
+        NOPSiftModelHandler handler = new NOPSiftModelHandler();
+
+        // Act: invoke the protected method (accessible because the test is in the same package)
+        Class<SiftModel> supportedClass = handler.getSupportedModelClass();
+
+        // Assert: the returned class should be SiftModel.class
+        assertEquals("The supported model class should be SiftModel.class",
+                     SiftModel.class, supportedClass);
+    }
+}

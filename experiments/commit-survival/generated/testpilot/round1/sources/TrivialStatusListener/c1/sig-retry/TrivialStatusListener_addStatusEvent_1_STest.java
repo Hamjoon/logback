@@ -1,0 +1,29 @@
+package ch.qos.logback.core.testUtil;
+
+import ch.qos.logback.core.status.Status;
+import org.junit.Test;
+import org.mockito.Mockito;
+
+import java.util.List;
+
+import static org.junit.Assert.*;
+
+public class TrivialStatusListener_addStatusEvent_1_STest {
+
+    @Test
+    public void testAddStatusEvent() {
+        // Arrange: create the listener and a mock Status
+        TrivialStatusListener listener = new TrivialStatusListener();
+        Status mockStatus = Mockito.mock(Status.class);
+
+        // Act: add the mock status
+        listener.addStatusEvent(mockStatus);
+
+        // Assert: retrieve the internal list via the public accessor
+        List<Status> statusList = listener.getStatusList();
+
+        assertNotNull("The internal status list should not be null", statusList);
+        assertEquals("The internal status list should contain exactly one element", 1, statusList.size());
+        assertSame("The stored status should be the same instance that was added", mockStatus, statusList.get(0));
+    }
+}

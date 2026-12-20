@@ -1,0 +1,28 @@
+package ch.qos.logback.core.model.processor;
+
+import ch.qos.logback.core.model.PropertyModel;
+import org.junit.Test;
+
+import java.lang.reflect.Method;
+
+import static org.junit.Assert.assertEquals;
+
+public class PropertyModelHandler_getSupportedModelClass_2_STest {
+
+    @Test
+    public void testGetSupportedModelClass() throws Exception {
+        // Obtain the protected method via reflection
+        Method method = PropertyModelHandler.class.getDeclaredMethod("getSupportedModelClass");
+        method.setAccessible(true);
+
+        // Create an instance of the handler (assumes a public no‑arg constructor)
+        PropertyModelHandler handler = new PropertyModelHandler();
+
+        // Invoke the method and capture the result
+        @SuppressWarnings("unchecked")
+        Class<PropertyModel> result = (Class<PropertyModel>) method.invoke(handler);
+
+        // Verify that the returned class is exactly PropertyModel.class
+        assertEquals(PropertyModel.class, result);
+    }
+}

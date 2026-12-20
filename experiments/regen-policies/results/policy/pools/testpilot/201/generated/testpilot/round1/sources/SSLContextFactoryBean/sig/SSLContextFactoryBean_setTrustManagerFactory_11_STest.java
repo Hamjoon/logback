@@ -1,0 +1,38 @@
+package ch.qos.logback.core.net.ssl;
+
+import ch.qos.logback.core.net.ssl.SSLContextFactoryBean;
+import ch.qos.logback.core.net.ssl.TrustManagerFactoryFactoryBean;
+import org.junit.Test;
+import static org.junit.Assert.*;
+import java.lang.reflect.Field;
+import org.mockito.Mockito;
+
+/**
+ * Tests for {@link SSLContextFactoryBean#setTrustManagerFactory(TrustManagerFactoryFactoryBean)}.
+ */
+public class SSLContextFactoryBean_setTrustManagerFactory_11_STest {
+
+    @Test
+    public void testSetTrustManagerFactory() throws Exception {
+        // Arrange: create the bean under test and a mock TrustManagerFactoryFactoryBean
+        SSLContextFactoryBean bean = new SSLContextFactoryBean();
+        TrustManagerFactoryFactoryBean mockFactory = Mockito.mock(TrustManagerFactoryFactoryBean.class);
+
+        // Act: set the trust manager factory
+        bean.setTrustManagerFactory(mockFactory);
+
+        // Assert: the private field 'trustManagerFactory' must now reference the mock
+        Field f = SSLContextFactoryBean.class.getDeclaredField("trustManagerFactory");
+        f.setAccessible(true);
+        Object fieldValue = f.get(bean);
+        assertSame("trustManagerFactory field should be set to the supplied mock",
+                mockFactory, fieldValue);
+
+        // Act again: set the trust manager factory to null
+        bean.setTrustManagerFactory(null);
+
+        // Assert: the field should now be null
+        Object fieldValueAfterNull = f.get(bean);
+        assertNull("trustManagerFactory field should be null after setting null", fieldValueAfterNull);
+    }
+}

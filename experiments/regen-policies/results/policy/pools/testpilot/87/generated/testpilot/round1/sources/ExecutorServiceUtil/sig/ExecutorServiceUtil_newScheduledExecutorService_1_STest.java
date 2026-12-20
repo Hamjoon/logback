@@ -1,0 +1,42 @@
+package ch.qos.logback.core.util;
+
+import ch.qos.logback.core.CoreConstants;
+import org.junit.Test;
+
+import java.util.concurrent.Callable;
+import java.util.concurrent.ExecutionException;
+import java.util.concurrent.Future;
+import java.util.concurrent.ScheduledExecutorService;
+import java.util.concurrent.ScheduledThreadPoolExecutor;
+
+import static org.junit.Assert.*;
+
+public class ExecutorServiceUtil_newScheduledExecutorService_1_STest {
+
+    @Test
+    public void testNewScheduledExecutorService() throws InterruptedException, ExecutionException {
+        // Obtain the executor
+        ScheduledExecutorService executor = ExecutorServiceUtil.newScheduledExecutorService();
+        assertNotNull("Executor must not be null", executor);
+        assertTrue("Executor should be a ScheduledThreadPoolExecutor",
+                executor instanceof ScheduledThreadPoolExecutor);
+
+        ScheduledThreadPoolExecutor scheduledExecutor = (ScheduledThreadPoolExecutor) executor;
+
+        // Submit a simple task that returns the thread it runs on
+        Callable<Thread> task = Thread::currentThread;
+        Future<Thread> future = scheduledExecutor.submit(task);
+        Thread taskThread = future.get(); // wait for execution
+
+        // Verify that the thread created by the executor is a daemon and has the expected name prefix
+        assertTrue("Task thread must be a daemon thread", taskThread.isDaemon());
+
+        String expectedPrefix = CoreConstants.SCHEDULED_EXECUTOR_SERVICE_THREAD_NAME_PREFIX;
+        assertNotNull("Thread name prefix constant must not be null", expectedPrefix);
+        assertTrue("Thread name should start with the expected prefix",
+                taskThread.getName().startsWith(expectedPrefix));
+
+        // Clean up
+        scheduledExecutor.shutdownNow();
+    }
+}

@@ -1,0 +1,31 @@
+package ch.qos.logback.core.model.processor;
+
+import ch.qos.logback.core.joran.spi.NoAutoStartUtil;
+import ch.qos.logback.core.model.ImplicitModel;
+import ch.qos.logback.core.model.Model;
+import org.junit.Test;
+import org.mockito.Mockito;
+
+/**
+ * Tests for {@link ImplicitModelHandler#postHandle(ModelInterpretationContext, Model)}.
+ *
+ * The test verifies that when the supplied {@link Model} is **not** an {@link ImplicitModel},
+ * the handler does not interact with the {@link ModelInterpretationContext}. This is the
+ * expected “no‑op” behaviour for non‑implicit models.
+ */
+public class ImplicitModelHandler_postHandle_6_STest {
+
+    @Test
+    public void testPostHandle_nonImplicitModel_noInteraction() {
+        // Arrange: create the handler and mock collaborators
+        ImplicitModelHandler handler = new ImplicitModelHandler();
+        ModelInterpretationContext context = Mockito.mock(ModelInterpretationContext.class);
+        Model nonImplicitModel = Mockito.mock(Model.class); // not an ImplicitModel
+
+        // Act: invoke the method under test
+        handler.postHandle(context, nonImplicitModel);
+
+        // Assert: the context should have received no interactions
+        Mockito.verifyNoMoreInteractions(context);
+    }
+}

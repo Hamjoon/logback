@@ -1,0 +1,66 @@
+package ch.qos.logback.core.model.processor;
+
+import ch.qos.logback.core.Context;
+import ch.qos.logback.core.joran.spi.ModelInterpretationContext;
+import ch.qos.logback.core.model.ImplicitModel;
+import ch.qos.logback.core.model.Model;
+import org.junit.Test;
+import static org.junit.Assert.*;
+import org.mockito.Mockito;
+
+/**
+ * Tests for {@link ImplicitModelHandler#handle(ModelInterpretationContext, Model)}.
+ */
+public class ImplicitModelHandler_handle_3_STest {
+
+    /**
+     * A tiny bean used to verify that the implicit property is set correctly.
+     */
+    public static class TestBean {
+        private String foo;
+
+        public void setFoo(String foo) {
+            this.foo = foo;
+        }
+
+        public String getFoo() {
+            return foo;
+        }
+    }
+
+    @Test
+    public void testHandle() {
+        // ------------------------------------------------------------
+        // Arrange – create a simple bean and put it on the MIC stack
+        // ------------------------------------------------------------
+        TestBean bean = new TestBean();
+
+        ModelInterpretationContext mic = Mockito.mock(ModelInterpretationContext.class);
+        Context context = Mockito.mock(Context.class);
+        Mockito.when(mic.peekObject()).thenReturn(bean);
+        Mockito.when(mic.getContext()).thenReturn(context);
+
+        // ------------------------------------------------------------
+        // Arrange – create an ImplicitModel that represents the property
+        //           foo="bar"
+        // ------------------------------------------------------------
+        ImplicitModel implicitModel = new ImplicitModel();
+        implicitModel.setName("foo");
+        implicitModel.setValue("bar");
+
+        // ------------------------------------------------------------
+        // Act – invoke the handler
+        // ------------------------------------------------------------
+        ImplicitModelHandler handler = new ImplicitModelHandler();
+        handler.handle(mic, (Model) implicitModel);
+
+        // ------------------------------------------------------------
+        // Assert – the bean's property must have been set
+        // ------------------------------------------------------------
+        assertEquals("The implicit property should have been set on the bean",
+                "bar", bean.getFoo());
+
+        // Verify that no error was reported to the context
+        Mockito.verify(mic, Mockito.never()).addError(Mockito.anyString());
+    }
+}

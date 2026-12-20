@@ -1,0 +1,32 @@
+package ch.qos.logback.core.joran;
+
+import ch.qos.logback.core.ContextBase;
+import ch.qos.logback.core.model.Model;
+import org.junit.Test;
+import org.mockito.Mockito;
+
+import static org.junit.Assert.assertSame;
+
+/**
+ * Tests for {@link GenericXMLConfigurator#registerSafeConfiguration(Model)}.
+ */
+public class GenericXMLConfigurator_registerSafeConfiguration_18_SBDTest {
+
+    @Test
+    public void testRegisterSafeConfiguration() {
+        // Arrange: create a configurator with a real Context and a mock Model
+        ContextBase context = new ContextBase();
+        GenericXMLConfigurator configurator = new GenericXMLConfigurator();
+        configurator.setContext(context);
+
+        Model mockModel = Mockito.mock(Model.class);
+
+        // Act: register the mock model as a safe configuration
+        configurator.registerSafeConfiguration(mockModel);
+
+        // Assert: the model is stored in the context under the expected key
+        Object stored = context.getObject(GenericXMLConfigurator.SAFE_JORAN_CONFIGURATION);
+        assertSame("The model stored in the context should be the same instance that was registered",
+                mockModel, stored);
+    }
+}

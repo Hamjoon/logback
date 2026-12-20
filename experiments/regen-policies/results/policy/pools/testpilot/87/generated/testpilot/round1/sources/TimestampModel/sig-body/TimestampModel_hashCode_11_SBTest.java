@@ -1,0 +1,44 @@
+package ch.qos.logback.core.model;
+
+import ch.qos.logback.core.model.TimestampModel;
+import org.junit.Test;
+import static org.junit.Assert.*;
+import java.lang.reflect.Field;
+
+public class TimestampModel_hashCode_11_SBTest {
+
+    @Test
+    public void testHashCode() throws Exception {
+        // Create two instances with identical state
+        TimestampModel modelA = new TimestampModel();
+        TimestampModel modelB = new TimestampModel();
+
+        // Use reflection to set the private fields (datePattern, scopeStr, timeReference)
+        setField(modelA, "datePattern", "yyyy-MM-dd");
+        setField(modelA, "scopeStr", "someScope");
+        setField(modelA, "timeReference", TimestampModel.TimeReference.ABSOLUTE);
+
+        setField(modelB, "datePattern", "yyyy-MM-dd");
+        setField(modelB, "scopeStr", "someScope");
+        setField(modelB, "timeReference", TimestampModel.TimeReference.ABSOLUTE);
+
+        // Hash codes must be equal for equal state
+        int hashA = modelA.hashCode();
+        int hashB = modelB.hashCode();
+        assertEquals("Hash codes should be equal for identical models", hashA, hashB);
+
+        // Change one field in modelA and verify hash codes diverge
+        setField(modelA, "datePattern", "dd/MM/yyyy");
+        int hashAChanged = modelA.hashCode();
+        assertNotEquals("Hash codes should differ after state change", hashAChanged, hashB);
+    }
+
+    /**
+     * Helper that sets a private field via reflection.
+     */
+    private static void setField(Object target, String fieldName, Object value) throws Exception {
+        Field f = target.getClass().getDeclaredField(fieldName);
+        f.setAccessible(true);
+        f.set(target, value);
+    }
+}

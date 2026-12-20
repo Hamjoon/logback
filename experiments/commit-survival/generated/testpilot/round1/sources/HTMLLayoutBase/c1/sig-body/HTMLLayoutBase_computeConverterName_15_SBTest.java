@@ -1,0 +1,75 @@
+package ch.qos.logback.core.html;
+
+import ch.qos.logback.core.pattern.Converter;
+import org.junit.Test;
+import static org.junit.Assert.*;
+
+public class HTMLLayoutBase_computeConverterName_15_SBTest {
+
+    /**
+     * Concrete subclass of {@link HTMLLayoutBase} that exposes the protected
+     * {@code computeConverterName} method for testing.
+     */
+    private static class TestLayout extends HTMLLayoutBase<Object> {
+        // HTMLLayoutBase is abstract – we need to implement its abstract methods.
+        @Override
+        public String getPresentationHeader() {
+            return "";
+        }
+
+        @Override
+        public String getPresentationFooter() {
+            return "";
+        }
+
+        // Helper that simply forwards to the protected method.
+        public String callComputeConverterName(Converter<Object> c) {
+            return computeConverterName(c);
+        }
+    }
+
+    /**
+     * Dummy converter whose class name ends with "Converter".
+     */
+    private static class MyMessageConverter extends Converter<Object> {
+        @Override
+        public void start() { /* no‑op */ }
+
+        @Override
+        public void stop() { /* no‑op */ }
+
+        @Override
+        public String convert(Object event) {
+            return null;
+        }
+    }
+
+    /**
+     * Dummy converter whose class name does **not** contain the word "Converter".
+     */
+    private static class MySpecial extends Converter<Object> {
+        @Override
+        public void start() { /* no‑op */ }
+
+        @Override
+        public void stop() { /* no‑op */ }
+
+        @Override
+        public String convert(Object event) {
+            return null;
+        }
+    }
+
+    @Test
+    public void testComputeConverterName() {
+        TestLayout layout = new TestLayout();
+
+        // Case 1: class name contains "Converter" – the suffix should be stripped.
+        String nameWithSuffix = layout.callComputeConverterName(new MyMessageConverter());
+        assertEquals("MyMessage", nameWithSuffix);
+
+        // Case 2: class name does not contain "Converter" – the full name should be returned.
+        String nameWithoutSuffix = layout.callComputeConverterName(new MySpecial());
+        assertEquals("MySpecial", nameWithoutSuffix);
+    }
+}

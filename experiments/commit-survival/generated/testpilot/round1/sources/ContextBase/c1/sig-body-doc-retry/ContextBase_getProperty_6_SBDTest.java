@@ -1,0 +1,31 @@
+package ch.qos.logback.core;
+
+import ch.qos.logback.core.ContextBase;
+import ch.qos.logback.core.util.NetworkAddressUtil;
+import org.junit.Test;
+import static org.junit.Assert.*;
+
+public class ContextBase_getProperty_6_SBDTest {
+
+    @Test
+    public void testGetProperty() {
+        // Arrange
+        ContextBase context = new ContextBase();
+        context.setName("myContext");
+        context.putProperty("myKey", "myValue");
+
+        // Act & Assert
+        // 1. Special key "contextName" should return the context name
+        assertEquals("myContext", context.getProperty("contextName"));
+
+        // 2. Special key "HOSTNAME" (case‑insensitive) should return the host name
+        String expectedHostname = NetworkAddressUtil.getLocalHostName();
+        assertEquals(expectedHostname, context.getProperty("HOSTNAME"));
+
+        // 3. Normal property retrieval
+        assertEquals("myValue", context.getProperty("myKey"));
+
+        // 4. Unknown key should return null
+        assertNull(context.getProperty("nonexistent"));
+    }
+}

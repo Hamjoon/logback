@@ -1,0 +1,65 @@
+package ch.qos.logback.core.pattern;
+
+import ch.qos.logback.core.Context;
+import ch.qos.logback.core.pattern.PatternLayoutBase;
+import ch.qos.logback.core.pattern.Converter;
+import org.junit.Test;
+import org.mockito.Mockito;
+
+import static org.junit.Assert.*;
+
+public class PatternLayoutBase_setContextForConverters_4_SBDTest {
+
+    /**
+     * A concrete subclass of {@link PatternLayoutBase} that exposes the protected
+     * {@code setContextForConverters} method for testing.
+     */
+    private static class TestLayout extends PatternLayoutBase<String> {
+        // The abstract {@code doLayout} method is not needed for this test.
+        @Override
+        public String doLayout(String event) {
+            return null;
+        }
+
+        /** Public wrapper that forwards to the protected method under test. */
+        public void callSetContextForConverters(Converter<String> head) {
+            setContextForConverters(head);
+        }
+    }
+
+    /**
+     * Minimal {@link Converter} implementation that records the {@link Context}
+     * it receives via {@code setContext}.
+     */
+    private static class TestConverter extends Converter<String> {
+        @Override
+        public String convert(String event) {
+            return null;
+        }
+
+        /** Expose the protected {@code context} field for assertions. */
+        public Context getContext() {
+            return this.context;
+        }
+    }
+
+    @Test
+    public void testSetContextForConverters() {
+        // Arrange: mock a Context and configure a layout with it.
+        Context mockContext = Mockito.mock(Context.class);
+        TestLayout layout = new TestLayout();
+        layout.setContext(mockContext);
+
+        // Build a simple converter chain: head -> next.
+        TestConverter head = new TestConverter();
+        TestConverter next = new TestConverter();
+        head.setNext(next);
+
+        // Act: invoke the protected method via the public wrapper.
+        layout.callSetContextForConverters(head);
+
+        // Assert: both converters in the chain should have received the layout's context.
+        assertSame("Head converter should have the layout's context", mockContext, head.getContext());
+        assertSame("Next converter should have the layout's context", mockContext, next.getContext());
+    }
+}
